@@ -53,4 +53,4 @@ tool = FileReadTool(max_usage_count=5)  # একটা Task-এ সর্বো�
 | [Automation](/docs/built-in-tools/automation) | Apify, Composio, Zapier, MultiOn |
 | [Quick Access](/docs/built-in-tools/quick-access) | সবচেয়ে বেশি ব্যবহৃত টুলের রেফারেন্স |
 
-> নিজের বানানো Tool দেখতে [Tools](/docs/core-concepts/tools), আর বাইরের সার্ভারের টুল দেখতে [MCP Integration](/docs/mcp-integration)।
+> নিজের বানানো Tool আর LangChain Community-র রেডিমেড টুল CrewAI-তে বসানো দেখতে [Tools](/docs/core-concepts/tools), আর বাইরের সার্ভারের টুল দেখতে [MCP Integration](/docs/mcp-integration)।
