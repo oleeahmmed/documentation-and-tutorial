@@ -1,56 +1,139 @@
 ---
-title: রুমি — MCP সার্ভার থেকে CrewAI পর্যন্ত
-description: WooCommerce-এর জন্য নিজের MCP সার্ভার (রুমি) বানানো, Claude Desktop-এ .mcpb প্যাক ও ইনস্টল, তারপর একই সার্ভার CrewAI এজেন্টে ব্যবহার — শুরু থেকে শেষ পর্যন্ত একটানা টিউটোরিয়াল।
+title: "রুমি — ইউনিভার্সাল MCP সার্ভার: স্ক্র্যাচ থেকে কাস্টমার পর্যন্ত"
+description: ডেস্কটপের প্রজেক্ট ফোল্ডারে রুমি (WooCommerce MCP সার্ভার) বানানো, নিজে টেস্ট, Claude Desktop-এ কানেক্ট, একই সার্ভার CrewAI-তে ব্যবহার আর কাস্টমারের জন্য .mcpb ইনস্টলার — সব একটানা গল্পে।
 icon: PlugZap
 ---
 
-## গল্প
+## গল্পটা এক নজরে
 
 তোমার বন্ধুর একটা WooCommerce দোকান আছে। তুমি চাও Claude-কে জিজ্ঞেস করলেই সে দোকানের আসল তথ্য এনে দেবে — "কোন প্রোডাক্টের স্টক কম?", "আজ কয়টা অর্ডার?"
 
 সমস্যা — Claude আর দোকান **দুই ভাষায়** কথা বলে। Claude বোঝে সাধারণ কথা, দোকান বোঝে শুধু তার টেকনিক্যাল ভাষা (API)। তাই একজন **দোভাষী** দরকার — নাম দিলাম **রুমি**। রুমিকে কয়েকটা নির্দিষ্ট কাজ শেখানো হবে, এর বাইরে সে কিছু বানিয়ে বলবে না। **এই রুমিই MCP Server।**
 
-> পুরো টিউটোরিয়াল দুই ভাগে: **পার্ট ১** — রুমি বানানো থেকে কাস্টমারের হাতে পৌঁছানো; **পার্ট ২** — একই রুমিকে CrewAI দিয়ে ব্যবহার করা। পার্ট ২-এর জন্য আলাদা করে কিছু বানাতে হবে না।
+আর এই টিউটোরিয়ালটা কাল্পনিক নয় — তুমি সত্যিই তোমার **Desktop**-এ `rumi_mcp_server` নামের একটা ফোল্ডার বানাবে, সেখানে ফাইল বানাবে, টেস্ট করবে, আর শেষে একটা সিল করা বাক্স কাস্টমারের হাতে ধরিয়ে দেবে। **প্রতিটা ফাইলের পূর্ণ লোকেশন** পেজে লেখা থাকবে — কোন কোড কোন ফোল্ডারে বসাচ্ছ, নিয়ে কোনো ধোঁয়াশা থাকবে না।
 
-## এক নজরে
+## প্রজেক্ট স্ট্রাকচার — চূড়ান্ত চেহারা
 
-| জিনিস | কী | কোথায় |
+শুরুতেই দেখে নাও পুরো জিনিসটা শেষে কেমন দেখাবে। এটা তোমার "অফিসের নকশা":
+
+```text
+~/Desktop/rumi_mcp_server/          ← প্রজেক্ট রুট (তোমার অফিস)
+├── .env                            ← গোপন key (git-এ যাবে না) — পর্ব ৪
+├── .gitignore                      ← .env, venv বাদ — পর্ব ৪
+├── requirements.txt                ← ইনস্টল হওয়া লাইব্রেরির তালিকা — পর্ব ৩
+├── server.py                       ← রুমির চাকরির বর্ণনা (MCP সার্ভার) — পর্ব ৫
+├── crew_with_rumi.py               ← তানভীর (CrewAI এজেন্ট) — পর্ব ৮
+├── venv/                           ← প্রজেক্টের আলাদা Python ঘর — পর্ব ৩
+├── server/                         ← শুধু প্যাকিংয়ের সময় — পর্ব ৯
+│   ├── main.py                     ← server.py-র কপি
+│   └── lib/                        ← বাক্সের ভেতরের লাইব্রেরি
+├── manifest.json                   ← বাক্সের পরিচয়পত্র — পর্ব ৯
+└── rumi-woocommerce.mcpb           ← সিল করা বাক্স — পর্ব ৯
+```
+
+| ফাইল / ফোল্ডার | কখন তৈরি হবে | কাজ |
 | --- | --- | --- |
-| **রুমি** (`server.py`) | WooCommerce-এর ৩টা টুল — প্রোডাক্ট, কম-স্টক, অর্ডার | পার্ট ১, ধাপ ৭ |
-| **`.mcpb` বান্ডল** | কাস্টমার ডাবল-ক্লিক করে ইনস্টল করার সিল করা বাক্স | পার্ট ১, ধাপ ১০ |
-| **তানভীর** (CrewAI) | রুমির টুল দিয়ে স্টক রিমাইন্ডার লেখা এজেন্ট | পার্ট ২ |
+| `venv/` | পর্ব ৩ | রুমির আলাদা Python পরিবেশ |
+| `requirements.txt` | পর্ব ৩ | কোন লাইব্রেরি লাগবে তার তালিকা |
+| `.env` | পর্ব ৪ | দোকানের URL আর key |
+| `server.py` | পর্ব ৫ | রুমি নিজে — ৩টা টুল |
+| `crew_with_rumi.py` | পর্ব ৮ | তানভীর, যে রুমিকে ডাকে |
+| `server/`, `manifest.json`, `.mcpb` | পর্ব ৯ | কাস্টমারের জন্য ইনস্টলার |
+
+> **Windows-এ পাথ:** `C:\Users\<তোমার-নাম>\Desktop\rumi_mcp_server`। এই পেজে `~/Desktop/...` মানে তোমার home ফোল্ডারের ভেতরের Desktop। Mac/Linux-এ `~/Desktop` হুবহু এটাই।
 
 ---
 
-## পার্ট ১ — MCP সার্ভার: বানানো থেকে কাস্টমারের ইনস্টল
+## পর্ব ১ — গল্প দিয়ে বোঝা: MCP আসলে কী
 
-### ধাপ ১ — Python চেক করো
+ভাবো, তোমার বন্ধু একটা দোকান চালায়। তুমি তার কাছে গিয়ে বললে — "আজ কত বিক্রি হলো?" — সে সাথে সাথে বলে দিতে পারে, কারণ তোমরা **এক ভাষায়** কথা বলো।
+
+কিন্তু AI (Claude, বা CrewAI-এর কোনো এজেন্ট) তো তোমার দোকানের কর্মী নয়। সে সাধারণ ভাষায় কথা বলে, আর দোকান বোঝে শুধু তার নিজস্ব টেকনিক্যাল ভাষা — API, ডাটাবেস কোয়েরি, ফাইল পাথ। এই দুই ভাষার মাঝে একজন **অনুবাদক** লাগবে, যে দুই ভাষাই বোঝে, আর শুধু নির্দিষ্ট কিছু "কাজ" করতে জানে — এর বাইরে কিছু বানিয়ে বলে না।
+
+এই অনুবাদককেই আমরা নাম দিলাম **রুমি**। রুমিই আমাদের **MCP Server**।
+
+**MCP মানে Model Context Protocol** — এটা একটা স্ট্যান্ডার্ড (নিয়মের বই), যা ঠিক করে দেয় AI আর অনুবাদকের (রুমির) মধ্যে কথোপকথন কোন নিয়মে হবে। এই নিয়মটা **সার্বজনীন** — Claude এই নিয়ম মানে, CrewAI-এর এজেন্টও মানে, Cursor-এর মতো কোড এডিটরও মানে।
+
+| প্রশ্ন | উত্তর |
+| --- | --- |
+| MCP কী? | Model Context Protocol — AI আর সার্ভারের কথাবার্তার নিয়মের বই |
+| MCP Server কে? | রুমি — দুই ভাষার অনুবাদক |
+| রুমি কী জানে? | শুধু তার শেখানো ৩টা কাজ — প্রোডাক্ট, কম-স্টক, অর্ডার |
+| রুমিকে কে ডাকতে পারে? | Claude Desktop, CrewAI এজেন্ট, Cursor — যে কেউ নিয়মটা মানে |
+| আলাদা ক্লায়েন্টের জন্য আলাদা সার্ভার? | **না** — একই রুমি সবাইকে সার্ভিস দেয় |
+
+> এটাই এই গাইডের মূল কথা: **একবার সঠিক নিয়মে রুমি বানালে, সে যেকোনো MCP-সাপোর্টেড AI-এর সাথে কথা বলতে পারবে।** তাই শেষে তোমাকে দুটো আলাদা জিনিস বানাতে হবে না — শুধু দুই জায়গায় রুমির ঠিকানা বলে দেবে।
+
+## পর্ব ২ — প্রস্তুতি
+
+রুমিকে কাজে নামানোর আগে টেবিলে যা যা সাজিয়ে রাখতে হবে:
+
+| জিনিস | কেন লাগবে | না থাকলে |
+| --- | --- | --- |
+| Python 3.10+ | রুমির ভাষা | python.org থেকে ইনস্টল |
+| একটা টার্মিনাল | সব কমান্ড এখানে | নিচের টেবিল দেখো |
+| Node.js | `mcp dev` (Inspector) আর `mcpb pack`-এর জন্য | nodejs.org (শুধু **তোমার** লাগবে, কাস্টমারের না) |
+| WooCommerce API key | দোকানে ঢোকার আইডি-কার্ড | পর্ব ৪-এ বানাবে |
+| একটা LLM API key | পর্ব ৮-এ CrewAI এজেন্ট চালাতে | OpenAI/Groq/Gemini |
+
+**Python আছে কিনা চেক করো:**
 
 ```bash
 python3 --version
 ```
 
-`Python 3.11.5`-এর মতো আউটপুট এলেই ঠিক আছে। Windows-এ `python3` না চললে `python --version` ব্যবহার করো।
+`Python 3.11.5`-এর মতো আউটপুট এলেই রেডি। Windows-এ `python3` না চললে `python --version`।
 
-### ধাপ ২ — রুমির অফিস ফোল্ডার বানাও
+**টার্মিনাল কোথায় পাবে:**
+
+| OS | টার্মিনাল খোলার উপায় |
+| --- | --- |
+| Mac | Spotlight (Cmd+Space) → "Terminal" |
+| Windows | Start মেনু → "PowerShell" (বা Git Bash) |
+| Linux | Ctrl+Alt+T |
+
+> এই টিউটোরিয়ালে সব কমান্ড **প্রজেক্ট রুট** (`~/Desktop/rumi_mcp_server`) থেকে চালাবে, যদি না আলাদা করে বলা থাকে।
+
+## পর্ব ৩ — প্রজেক্ট সেটআপ
+
+এবার রুমির অফিস বানানোর পালা। অফিসটা হবে তোমার Desktop-এ — যাতে চোখের সামনে থাকে, আর সত্যিকারের প্রজেক্টের মতো মনে হয়।
+
+### ধাপ ১ — Desktop-এ অফিস ফোল্ডার
 
 ```bash
+cd ~/Desktop
 mkdir rumi_mcp_server
 cd rumi_mcp_server
+pwd
 ```
 
-এই ফোল্ডারেই থাকবে রুমির কোড, `.env`, venv আর শেষে `.mcpb` বাক্স।
+Windows PowerShell-এ:
 
-### ধাপ ৩ — venv বানাও ও অ্যাক্টিভেট করো
+```powershell
+cd $HOME\Desktop
+mkdir rumi_mcp_server
+cd rumi_mcp_server
+pwd
+```
+
+`pwd` যে পূর্ণ পাথ দেখাবে (যেমন `/Users/tomar-naam/Desktop/rumi_mcp_server` বা `C:\Users\tomar-naam\Desktop\rumi_mcp_server`) — **এটা লিখে রাখো**। পর্ব ৭ আর পর্ব ৮-এ হুবহু এই পাথই লাগবে।
+
+### ধাপ ২ — venv বানাও ও অ্যাক্টিভেট করো
 
 ```bash
 python3 -m venv venv
-source venv/bin/activate        # Windows: venv\Scripts\activate
+source venv/bin/activate        # Windows PowerShell: venv\Scripts\Activate.ps1
 ```
 
-তোমার কম্পিউটারের অন্য প্রজেক্টের সাথে যাতে লাইব্রেরি গুলিয়ে না যায়, তাই রুমিকে একটা বন্ধ ঘর দেওয়া হলো। `(venv)` দেখলে বুঝবে তুমি ভেতরে ঢুকেছো — **এই ফোল্ডারে কাজ করতে বসলেই প্রথমে এই কমান্ড চালাতে হবে।**
+| শেল | চালু করার কমান্ড |
+| --- | --- |
+| macOS / Linux / Git Bash | `source venv/bin/activate` |
+| Windows PowerShell | `venv\Scripts\Activate.ps1` |
+| Windows CMD | `venv\Scripts\activate.bat` |
 
-### ধাপ ৪ — টুলবক্স ইনস্টল করো
+সফল হলে প্রম্পটে `(venv)` দেখবে। **প্রতিবার এই ফোল্ডারে কাজ করতে বসলে আগে এই কমান্ড চালাতে হবে** — নইলে রুমি তার টুলবক্স খুঁজে পাবে না।
+
+### ধাপ ৩ — টুলবক্স ইনস্টল করো
 
 ```bash
 pip install --upgrade pip
@@ -58,17 +141,34 @@ pip install "mcp[cli]" requests python-dotenv
 pip freeze > requirements.txt
 ```
 
-| প্যাকেজ | কেন |
-| --- | --- |
-| `mcp[cli]` | FastMCP সার্ভার + `mcp dev` টেস্ট টুল |
-| `requests` | WooCommerce REST API-তে GET কল |
-| `python-dotenv` | `.env` থেকে key পড়া |
+| প্যাকেজ | গল্পের ভাষায় | কাজ |
+| --- | --- | --- |
+| `mcp[cli]` | MCP-র নিয়মের কিতাব + টেস্ট করার যন্ত্র | FastMCP সার্ভার, `mcp dev` |
+| `requests` | দোকানের দরজায় নক করার হাতিয়ার | WooCommerce REST API কল |
+| `python-dotenv` | গোপন তথ্য পড়ার যন্ত্র | `.env` থেকে key লোড |
 
-`requirements.txt` পরে `.mcpb` বাক্সের ভেতরে লাইব্রেরি ভরতে কাজে লাগবে।
+`requirements.txt` এখনই বানিয়ে রাখা হচ্ছে — পর্ব ৯-এ বাক্সের ভেতরে ঠিক এই তালিকার লাইব্রেরিগুলোই ভরবে।
 
-### ধাপ ৫ — দোকানে ঢোকার আইডি-কার্ড (API Key)
+### এখন পর্যন্ত ফোল্ডার স্ট্রাকচার
 
-বন্ধুর WordPress অ্যাডমিনে: **WooCommerce → Settings → Advanced → REST API → Add key → Permissions: Read → Generate API key**। `Consumer key` আর `Consumer secret` কপি করে রাখো।
+```text
+~/Desktop/rumi_mcp_server/
+├── requirements.txt        ← এইমাত্র তৈরি
+└── venv/                   ← রুমির আলাদা Python ঘর
+```
+
+> রুমি এখনো জন্মায়নি — শুধু তার অফিস আর টুলবক্স তৈরি। পরের দুই পর্বে আসবে দোকানের চাবি আর রুমি নিজে।
+
+## পর্ব ৪ — দোকানের "আইডি কার্ড" জোগাড় করা
+
+রুমি দোকানে ঢুকবে, কিন্তু চাবি ছাড়া নয়। বন্ধুর WordPress অ্যাডমিন প্যানেলে:
+
+1. **WooCommerce → Settings → Advanced → REST API**
+2. **Add key** → Description-এ নাম দাও (যেমন "Rumi Assistant")
+3. Permissions: **Read** (শুধু দেখার অনুমতি, নিরাপদ)
+4. **Generate API key**
+
+`Consumer key` (`ck_...`) ও `Consumer secret` (`cs_...`) এখনই কপি করে রাখো — পেজ বন্ধ করলে আর দেখাবে না।
 
 | জিনিস | মানে |
 | --- | --- |
@@ -76,25 +176,41 @@ pip freeze > requirements.txt
 | `Consumer secret` | `cs_` দিয়ে শুরু — পাসওয়ার্ডের মতো, কাউকে দিও না |
 | Permissions: **Read** | রুমি শুধু পড়বে — প্রোডাক্ট/অর্ডার বদলাতে পারবে না |
 
-> এখানে ইচ্ছে করেই **Read** রাখা হয়েছে — এই ৩টা টুলের কোনো কাজই দোকানে কিছু লেখে না। লেখার দরকার হলে আলাদা key বানাও, শুধু তখনই।
+> এখানে ইচ্ছে করেই **Read** রাখা হয়েছে — রুমির ৩টা কাজের কোনোটাই দোকানে কিছু লেখে না। ভবিষ্যতে অর্ডার বানানোর মতো কাজ যোগ করলে তখনই আলাদা write key নিও।
 
-### ধাপ ৬ — গোপন পকেট (`.env`)
+### `.env` — গোপন পকেট
+
+**📍 ফাইল:** `~/Desktop/rumi_mcp_server/.env` (প্রজেক্ট রুট)
 
 ```bash
 cat > .env << 'EOF'
-WOO_URL=https://bondhurdokan.com
+WOO_URL=https://তোমার-বন্ধুর-দোকানের-url.com
 WOO_CONSUMER_KEY=ck_এখানে_বসাও
 WOO_CONSUMER_SECRET=cs_এখানে_বসাও
 EOF
 ```
 
-> Windows-এ heredoc না চললে এডিটরে `.env` বানিয়ে একই তিন লাইন বসাও। `.env` যেন কখনো git-এ না যায় — `.gitignore`-এ যোগ করো।
+> Windows-এ heredoc না চললে এডিটরে `.env` বানিয়ে একই তিন লাইন বসাও। `WOO_URL`-এ `https://` রাখো, শেষে বাড়তি `/` দিও না।
 
-### ধাপ ৭ — রুমির চাকরির বর্ণনা (`server.py`)
+**📍 ফাইল:** `~/Desktop/rumi_mcp_server/.gitignore` (প্রজেক্ট রুট) — `.env` যেন কখনো git-এ না যায়:
+
+```text
+.env
+venv/
+__pycache__/
+```
+
+## পর্ব ৫ — রুমির "চাকরির বর্ণনা" (`server.py`)
+
+এবার রুমির জন্ম। এই একটা ফাইলই রুমির পুরো ব্যক্তিত্ব — সে কী জানে, দোকানের সাথে কীভাবে কথা বলে, আর বাইরের দুনিয়ার সাথে কীভাবে মেশে।
+
+**📍 ফাইল:** `~/Desktop/rumi_mcp_server/server.py` (প্রজেক্ট রুট — নতুন ফাইল)
 
 ```python
 """
 রুমি — WooCommerce MCP Server
+যেকোনো MCP-সাপোর্টেড ক্লায়েন্টের সাথে কাজ করবে, কারণ এটা
+mcp.server.fastmcp দিয়ে বানানো — MCP-র স্ট্যান্ডার্ড নিয়ম মেনে চলে।
 """
 import os
 import requests
@@ -112,8 +228,12 @@ mcp = FastMCP("rumi-woocommerce")
 
 
 def woo_get(endpoint: str, params: dict | None = None):
+    """রুমির দোকানের দরজায় নক করার পদ্ধতি"""
     url = f"{WOO_URL}/wp-json/wc/v3/{endpoint}"
-    resp = requests.get(url, auth=HTTPBasicAuth(CONSUMER_KEY, CONSUMER_SECRET), params=params, timeout=15)
+    resp = requests.get(
+        url, auth=HTTPBasicAuth(CONSUMER_KEY, CONSUMER_SECRET),
+        params=params, timeout=15,
+    )
     resp.raise_for_status()
     return resp.json()
 
@@ -124,7 +244,10 @@ def list_products(limit: int = 10) -> str:
     products = woo_get("products", {"per_page": limit})
     if not products:
         return "কোনো প্রোডাক্ট পাওয়া যায়নি।"
-    return "\n".join(f"- {p['name']} | দাম: {p['price']} টাকা | স্টক: {p.get('stock_quantity', 'N/A')}" for p in products)
+    return "\n".join(
+        f"- {p['name']} | দাম: {p['price']} টাকা | স্টক: {p.get('stock_quantity', 'N/A')}"
+        for p in products
+    )
 
 
 @mcp.tool()
@@ -143,43 +266,86 @@ def list_recent_orders(limit: int = 5) -> str:
     orders = woo_get("orders", {"per_page": limit, "orderby": "date", "order": "desc"})
     if not orders:
         return "কোনো অর্ডার নেই।"
-    return "\n".join(f"- অর্ডার #{o['id']} | স্ট্যাটাস: {o['status']} | টোটাল: {o['total']} {o['currency']}" for o in orders)
+    return "\n".join(
+        f"- অর্ডার #{o['id']} | স্ট্যাটাস: {o['status']} | টোটাল: {o['total']} {o['currency']}"
+        for o in orders
+    )
 
 
 if __name__ == "__main__":
     mcp.run()
 ```
 
+**লক্ষ্য করো:** এই ফাইলে কোথাও "Claude" বা "CrewAI" লেখা নেই। রুমি শুধু জানে — MCP-র নিয়ম, তার ৩টা কাজ, আর দোকানের সাথে কীভাবে কথা বলতে হয়। **এই জন্যই সে ইউনিভার্সাল।**
+
 ### রুমি কী কী পারে
 
-| টুল | কী করে | কে ডাকবে |
+| টুল | গল্পের ভাষায় | কে ডাকবে |
 | --- | --- | --- |
-| `list_products` | সর্বশেষ প্রোডাক্টের নাম-দাম-স্টক | Claude বা CrewAI এজেন্ট |
-| `get_low_stock_products` | থ্রেশহোল্ডের নিচে থাকা প্রোডাক্ট | "স্টক কম?" প্রশ্নে |
-| `list_recent_orders` | সাম্প্রতিক অর্ডারের স্ট্যাটাস ও টোটাল | "আজ কয়টা অর্ডার?" প্রশ্নে |
+| `list_products` | "দোকানে কী কী আছে দেখাও" | Claude বা CrewAI এজেন্ট |
+| `get_low_stock_products` | "কোন জিনিস শেষ হয়ে যাচ্ছে?" | "স্টক কম?" প্রশ্নে |
+| `list_recent_orders` | "আজ কী কী বেচা গেল?" | "অর্ডার কয়টা?" প্রশ্নে |
 
-> **`woo_get` কেন আলাদা?** URL, authentication আর error handling এক জায়গায় রাখা হয়েছে — তিনটা টুলই এই একটা helper ব্যবহার করে। WooCommerce-এ 401 এলে এখানেই `raise_for_status()` ধরে ফেলবে।
+> **`woo_get` কেন আলাদা helper?** URL, authentication আর error handling এক জায়গায় — তিনটা টুলই এটাই ব্যবহার করে। WooCommerce কিছু ভুল পেলে এখানেই `raise_for_status()` ধরে ফেলবে, তাই ভুলটা ধরতে সুবিধা।
 
-> **`mcp.run()` শেষে কেন?** ডিফল্ট transport **stdio** — মানে Claude Desktop বা CrewAI রুমিকে চাইল্ড প্রসেস হিসেবে চালাবে, আর stdin/stdout দিয়ে কথা বলবে। কোনো পোর্ট খোলা লাগে না।
+> **`mcp.run()` কেন stdio?** ডিফল্ট transport **stdio** — Claude Desktop বা CrewAI রুমিকে চাইল্ড প্রসেস হিসেবে চালাবে, আর stdin/stdout দিয়ে কথা বলবে। কোনো পোর্ট খোলা লাগবে না, নেটওয়ার্কে রুমি উঁকিও দেবে না।
 
-### ধাপ ৮ — নিজে টেস্ট করা
+> **`.env` কোথা থেকে পড়ছে?** `load_dotenv()` প্রজেক্ট রুটের `.env` খোঁজে। তাই `server.py` যে ফোল্ডার থেকে চালাবে, `.env`-ও সেখানেই থাকতে হবে — আমরা সবসময় প্রজেক্ট রুট থেকেই চালাবো।
+
+### প্রথম MCP তৈরি — এখন ফোল্ডার স্ট্রাকচার
+
+```text
+~/Desktop/rumi_mcp_server/
+├── .env                    ← দোকানের key
+├── .gitignore
+├── requirements.txt
+├── server.py               ← রুমি তৈরি!
+└── venv/
+```
+
+রুমি এখন তৈরি, কিন্তু এখনো কেউ তাকে ডাকেনি। পরের পর্বে **কোনো AI ছাড়াই** নিজে ডেকে দেখবে সে ঠিকঠাক কাজ করে কিনা।
+
+## পর্ব ৬ — নিজে টেস্ট করা (কারো ওপর নির্ভর না করে)
+
+ভাবো, রুমি অফিসে বসে আছে। Claude বা CrewAI দিয়ে ডাকার আগে তুমি নিজে গিয়ে একবার জিজ্ঞেস করে দেখবে — সব ঠিক আছে তো? এর জন্য আছে **MCP Inspector**।
+
+`(venv)` অ্যাক্টিভেট থাকা অবস্থায়, **প্রজেক্ট রুট থেকে**:
 
 ```bash
 mcp dev server.py
 ```
 
-ব্রাউজারে **MCP Inspector** খুলবে — `list_products`-এ ক্লিক করে **Run** চাপো, আসল দোকানের ডাটা ফিরলেই ঠিক আছে। এরর এলে (401) মানে key ভুল — ধাপ ৫-৬ চেক করো।
+একটা ব্রাউজার ট্যাব খুলবে — **MCP Inspector**।
 
-| সমস্যা | সমাধান |
+1. **Tools** ট্যাবে `list_products`, `get_low_stock_products`, `list_recent_orders` দেখবে
+2. একটায় ক্লিক করে ফর্ম পূরণ করো, **Run Tool** চাপো
+
+**ফলাফল:**
+
+| যা দেখলে | মানে |
 | --- | --- |
-| Inspector খুলছে না | `mcp[cli]` ইনস্টল আছে কিনা; `mcp dev` কমান্ড venv-এর ভেতরে চালাও |
-| `401 Unauthorized` | `Consumer key`/`secret` ভুল বা মুছে গেছে; newline আছে কিনা দেখো |
-| `404` | `WOO_URL`-এ `https://` আছে কিনা, শেষে বাড়তি `/` নেই কিনা |
-| খালি লিস্ট | দোকানে প্রোডাক্ট/অর্ডার সত্যিই আছে কিনা দেখো |
+| ✅ আসল দোকানের ডাটা | রুমি ঠিকঠাক কাজ করছে, পরের পর্বে যাও |
+| ❌ `401 Unauthorized` | key ভুল বা Permission ভুল — পর্ব ৪ দেখো |
+| ❌ `Connection Error` / `Timeout` | `WOO_URL` ভুল বা সাইট ডাউন |
+| ❌ Inspector-ই খুলছে না | `(venv)` আছে কিনা, `mcp[cli]` ইনস্টল কিনা, Node.js আছে কিনা |
+| ❌ `404` | URL-এ `/wp-json` বা `https://` বাদ পড়েছে কিনা |
 
-### ধাপ ৯ — নিজের Claude Desktop-এ বসিয়ে বাস্তবে টেস্ট
+> **Inspector কেন জরুরি?** এখানে Claude বা CrewAI নেই — শুধু তুমি আর রুমি। তাই ভুল হলে বুঝবে ভুলটা **রুমির ভেতরে** (key/URL/কোড) — ক্লায়েন্টের দিকে খোঁজার দরকার নেই। এই আলাদা করে দেখাটাই পরে সময় বাঁচায়।
 
-`claude_desktop_config.json`-এ (Mac: `~/Library/Application Support/Claude/`, Windows: `%APPDATA%\Claude\`):
+## পর্ব ৭ — Claude Desktop-এ কানেক্ট করা
+
+রুমি নিজে কাজ করছে। এবার তাকে Claude-এর অফিসে নিয়ে যাওয়া হবে — যাতে চ্যাটেই তাকে ডাকা যায়।
+
+### কনফিগ ফাইল কোথায়
+
+**📍 ফাইল:** `claude_desktop_config.json` — এটা **প্রজেক্ট ফোল্ডারে নয়**, Claude Desktop-এর নিজের ফোল্ডারে:
+
+| OS | পূর্ণ পাথ |
+| --- | --- |
+| Mac | `~/Library/Application Support/Claude/claude_desktop_config.json` |
+| Windows | `%APPDATA%\Claude\claude_desktop_config.json` |
+
+ফাইলটা না থাকলে বানাও। ভেতরে লেখো:
 
 ```json
 {
@@ -188,7 +354,7 @@ mcp dev server.py
       "command": "/পূর্ণ/পাথ/rumi_mcp_server/venv/bin/python",
       "args": ["/পূর্ণ/পাথ/rumi_mcp_server/server.py"],
       "env": {
-        "WOO_URL": "https://bondhurdokan.com",
+        "WOO_URL": "https://তোমার-বন্ধুর-দোকানের-url.com",
         "WOO_CONSUMER_KEY": "ck_xxxx",
         "WOO_CONSUMER_SECRET": "cs_xxxx"
       }
@@ -197,29 +363,154 @@ mcp dev server.py
 }
 ```
 
-| OS | `command` পাথ |
+**পূর্ণ পাথ বের করতে:** পর্ব ৩-এ `pwd` যেটা দেখিয়েছিল সেটাই। যেমন Mac-এ `command` হবে `/Users/tomar-naam/Desktop/rumi_mcp_server/venv/bin/python`, আর `args`-এ `.../rumi_mcp_server/server.py`।
+
+| OS | `command`-এ কী দেবে |
 | --- | --- |
 | Mac / Linux | `.../rumi_mcp_server/venv/bin/python` |
 | Windows | `...\rumi_mcp_server\venv\Scripts\python.exe` |
 
-রিস্টার্ট করে জিজ্ঞেস করো: *"কোন প্রোডাক্টের স্টক কম?"* — উত্তর এলেই রুমি কাজ করছে, নিজের কম্পিউটারে।
+> **Windows-এর JSON নিয়ম:** পাথের `\` চিহ্ন JSON-এ `\\` করে লেখো — যেমন `C:\\Users\\naam\\Desktop\\rumi_mcp_server\\server.py`।
 
-> **এখানে `.env` আর `env` দুটোই আছে:** `server.py` নিজেও `.env` পড়ে, কিন্তু Claude Desktop তো অন্য ফোল্ডার থেকে সার্ভার চালায় — তাই config-এর `env`-এ key গুলো সরাসরি দেওয়া হয়েছে। যেকোনো একটা জায়গায় থাকলেই চলবে; একসাথে রাখলে config-টাই প্রাধান্য পাবে।
+ফাইল সেভ করে Claude Desktop পুরোপুরি **Quit** করে আবার চালু করো।
 
-> `claude_desktop_config.json`-এ আসল key থাকে — এই ফাইল কারো সাথে শেয়ার বা commit করো না।
+### টেস্ট করা
 
-### ধাপ ১০ — কাস্টমারের জন্য বাক্সবন্দী করা (`.mcpb`)
+চ্যাট বক্সের কাছে টুলের আইকনে `rumi-woocommerce` দেখলে কানেক্ট হয়েছে। জিজ্ঞেস করো:
 
-কাস্টমারকে JSON এডিট বা pip install করতে বলা যাবে না। তাই পুরো টুলবক্সটাই বাক্সের ভেতরে ভরে দেওয়া হবে:
+> "দোকানে কোন প্রোডাক্টের স্টক কম আছে?"
+
+কানেক্ট না হলে **Settings → Developer**-এ লগ দেখো। সাধারণত পাথ ভুল, JSON-এ কমা/ব্র্যাকেট ভুল, বা key-তে বাড়তি স্পেস থাকে।
+
+> **এই কনফিগে আসল key থাকে** — `claude_desktop_config.json` কাউকে পাঠিও না, git-এও কমিট করো না। এটা প্রজেক্টের বাইরের ফাইল, তাই `.gitignore`-ও এটাকে বাঁচাতে পারবে না।
+
+## পর্ব ৮ — একই সার্ভার, CrewAI-তে ব্যবহার করা
+
+এখন সেই মুহূর্ত — যেটা প্রমাণ করে রুমি সত্যিই **ইউনিভার্সাল**। এতক্ষণ রুমির মালিক ছিল Claude Desktop। এবার নতুন মালিক — CrewAI এজেন্ট **তানভীর**, যে প্রতিদিন সকালে স্টক চেক করে রিমাইন্ডার লিখবে। রুমির কোডে **একটা অক্ষরও** বদলাবে না।
+
+### ধাপ ১ — CrewAI-র টুলবক্স
+
+একই venv-তেই (প্রজেক্ট রুট থেকে):
+
+```bash
+pip install crewai "crewai-tools[mcp]"
+```
+
+> **LLM key:** তানভীর নিজে ভাবতে পারে না, তার একটা LLM লাগবে। প্রজেক্ট রুটের `.env`-এ যোগ করো — `OPENAI_API_KEY=তোমার_কী` (অথবা Groq/Gemini-র key + মডেল)। এটা রুমির নয়, **তানভীরের** key — তাই `.env`-এ দুটো আলাদা দায়িত্ব একসাথে থাকছে।
+
+### ধাপ ২ — তানভীরকে বানাও, রুমিকে তার টুলবক্সে দাও
+
+**📍 ফাইল:** `~/Desktop/rumi_mcp_server/crew_with_rumi.py` (প্রজেক্ট রুট — নতুন ফাইল)
+
+```python
+import os
+from mcp import StdioServerParameters
+from crewai_tools import MCPServerAdapter
+from crewai import Agent, Task, Crew, Process
+
+rumi_params = StdioServerParameters(
+    command="/পূর্ণ/পাথ/rumi_mcp_server/venv/bin/python",
+    args=["/পূর্ণ/পাথ/rumi_mcp_server/server.py"],
+    env={
+        **os.environ,
+        "WOO_URL": "https://তোমার-বন্ধুর-দোকানের-url.com",
+        "WOO_CONSUMER_KEY": "ck_xxxx",
+        "WOO_CONSUMER_SECRET": "cs_xxxx",
+    },
+)
+
+with MCPServerAdapter(rumi_params) as rumi_tools:
+    print("রুমির কাছে এই দক্ষতাগুলো আছে:", [t.name for t in rumi_tools])
+
+    agent = Agent(
+        role="দোকান পর্যবেক্ষক",
+        goal="স্টক চেক করে রিস্টক রিমাইন্ডার লেখা",
+        backstory="রুমির কাছ থেকে তথ্য নিয়ে কাজ করো, নিজে থেকে কিছু বানাও না।",
+        tools=rumi_tools,
+        verbose=True,
+    )
+
+    task = Task(
+        description="কোন প্রোডাক্টের স্টক কম আছে বের করে একটা রিস্টক রিমাইন্ডার লেখো।",
+        expected_output="বুলেট পয়েন্টে প্রোডাক্টের নাম ও স্টক, শেষে একটা পরামর্শ।",
+        agent=agent,
+    )
+
+    crew = Crew(agents=[agent], tasks=[task], process=Process.sequential, verbose=True)
+    print(crew.kickoff())
+```
+
+### ধাপ ৩ — চালাও
+
+```bash
+python crew_with_rumi.py
+```
+
+ভেতরে ভেতরে যা হবে:
+
+1. `MCPServerAdapter` রুমিকে চালু করবে — ঠিক Claude Desktop যেভাবে করেছিল
+2. তানভীর বুঝবে তার `get_low_stock_products` দক্ষতা লাগবে, আর রুমিকে ডাকবে
+3. রুমি দোকানে নক করে ডাটা আনবে, তানভীর সেটা পড়ে রিমাইন্ডার লিখবে
+
+| অংশ | কাজ |
+| --- | --- |
+| `StdioServerParameters` | রুমির python আর `server.py`-এর পাথ — Claude config-এর মতোই |
+| `MCPServerAdapter` | রুমিকে চালু করে তার ৩টা টুল `rumi_tools`-এ নিয়ে আসে |
+| `env={...}` | রুমির প্রসেসে দোকানের key পাঠায় |
+| `tools=rumi_tools` | তানভীরের হাতে রুমির সব দক্ষতা |
+| `with` ব্লক | কাজ শেষে রুমির প্রসেস নিজে থেকেই বন্ধ হয় |
+
+> **Windows-এ:** `command` হবে `...\rumi_mcp_server\venv\Scripts\python.exe`, আর `args`-এ Windows পাথ।
+
+> **`**os.environ` কেন?** এতে venv-এর `PATH` আর দরকারি জিনিস রুমির প্রসেসে যায়। এটা তোমার নিজের সার্ভার বলে ঝুঁকি নেই; কিন্তু **বাইরের** কোনো MCP সার্ভারে এভাবে পুরো environment দিও না — শুধু দরকারি variable দাও।
+
+> **প্রমাণ:** Claude-এর কনফিগে আর এখানে — দুই জায়গায় একই `server.py`-এর পাথ, একই env। রুমির ভেতরে কিছু বদলায়নি। MCP একটা **প্রোটোকল**, কোনো কোম্পানির আটকে থাকা জিনিস না — তাই Cursor, Windsurf বা ভবিষ্যতের যেকোনো MCP-ক্লায়েন্টেও একই প্যাটার্ন: `command` + `args` + `env`।
+
+### এখন ফোল্ডার স্ট্রাকচার
+
+```text
+~/Desktop/rumi_mcp_server/
+├── .env                    ← দোকানের key + LLM key
+├── .gitignore
+├── requirements.txt
+├── server.py               ← অপরিবর্তিত
+├── crew_with_rumi.py       ← তানভীর
+└── venv/
+```
+
+## পর্ব ৯ — সাধারণ ইউজারের জন্য এক-ক্লিক ইনস্টলার (.mcpb)
+
+এখন রুমি কাজ করে, কিন্তু যে বন্ধুকে দেবে তাকে JSON এডিট বা `pip install` করতে বললে সে ভয় পাবে। তাই রুমিকে একটা **উপহারের বাক্সে** ভরে দেওয়া হবে — `.mcpb` ফরম্যাটে। বাক্স খুললেই ফর্ম, ফর্ম পূরণ করলেই রুমি ইনস্টল।
+
+### ধাপ ১ — বাক্স বানানোর যন্ত্র
 
 ```bash
 npm install -g @anthropic-ai/mcpb
+```
+
+> Node.js না থাকলে nodejs.org থেকে ইনস্টল করো। এটা শুধু **তোমার** লাগবে — বাক্স যাকে দেবে তার কম্পিউটারে Node লাগবে না।
+
+### ধাপ ২ — লাইব্রেরিগুলো বাক্সের ভেতরে ভরা
+
+**প্রজেক্ট রুট থেকে চালাও:**
+
+```bash
 mkdir -p server/lib
 cp server.py server/main.py
 pip install -r requirements.txt --target ./server/lib
 ```
 
-`manifest.json` বানাও:
+- `server/main.py` — রুমির কোডের কপি, বাক্সের ভেতরের রানিং স্ক্রিপ্ট
+- `server/lib/` — venv-এর বাইরে, বাক্সের নিজের ভেতরে সব লাইব্রেরি; যিনি পাবেন তাকে `pip install` করতে হবে না
+- `--target` — লাইব্রেরি যেখানে যাবে সেটা বলে দিচ্ছে
+
+> **Windows-এ:** `cp` না চললে `copy server.py server\main.py`। `mkdir -p` লাগলে Git Bash ব্যবহার করো, নয়তো `mkdir server` তারপর `mkdir server\lib`।
+
+> **requirements.txt কোনটা?** পর্ব ৩-এ বানানো ফাইলটাই। পর্ব ৮-এ CrewAI ইনস্টল করার পরে আবার `pip freeze > requirements.txt` **চালাবে না** — তাহলে `crewai` আর তার বিশাল নির্ভরতাও বাক্সে ঢুকে যাবে, অথচ রুমির ওগুলো লাগে না।
+
+### ধাপ ৩ — বাক্সের পরিচয়পত্র
+
+**📍 ফাইল:** `~/Desktop/rumi_mcp_server/manifest.json` (প্রজেক্ট রুট — নতুন ফাইল)
 
 ```json
 {
@@ -227,7 +518,7 @@ pip install -r requirements.txt --target ./server/lib
   "name": "rumi-woocommerce",
   "version": "1.0.0",
   "description": "দোকানের প্রোডাক্ট ও অর্ডার দেখার সহকারী — রুমি",
-  "author": { "name": "Olee" },
+  "author": { "name": "তোমার নাম" },
   "server": {
     "type": "python",
     "entry_point": "server/main.py",
@@ -250,162 +541,114 @@ pip install -r requirements.txt --target ./server/lib
 }
 ```
 
-তারপর:
+| অংশ | কাজ |
+| --- | --- |
+| `name` / `version` | বাক্সের নাম আর সংস্করণ |
+| `server/main.py` | বাক্স খুললে যেটা চলে |
+| `PYTHONPATH` | `${__dirname}/server/lib` — ভেতরের লাইব্রেরি যেখানে |
+| `user_config` | ইনস্টলের সময় ফর্মের ৩টা ঘর |
+| `"sensitive": true` | key দুটো পাসওয়ার্ডের মতো লুকানো থাকবে |
+| `${user_config...}` | ব্যবহারকারী যা লিখবে, সেটাই সার্ভারের env-এ বসবে |
+
+> **বাক্সে তোমার key নেই!** `.mcpb` ফাইলে key ঢোকে না — ইনস্টল ফর্মে যে দেবে, সে নিজের দোকানের key বসাবে। এই জন্যই একটা `.mcpb` নিরাপদে হাতবদল করা যায়।
+
+### প্যাক করার আগে — পুরো ফোল্ডার স্ট্রাকচার
+
+```text
+~/Desktop/rumi_mcp_server/
+├── .env                    ← শুধু তোমার কম্পিউটারের জন্য (বাক্সে যাবে না)
+├── .gitignore
+├── requirements.txt
+├── server.py               ← মূল রুমি
+├── crew_with_rumi.py       ← তানভীর (বাক্সের দরকার নেই)
+├── venv/                   ← তোমার environment (বাক্সে যাবে না)
+├── server/
+│   ├── main.py             ← server.py-র কপি, বাক্সের ভেতরে
+│   └── lib/                ← pip --target করা লাইব্রেরি
+└── manifest.json           ← বাক্সের পরিচয়পত্র
+```
+
+### ধাপ ৪ — বাক্স সিল করা
 
 ```bash
 mcpb pack
 ```
 
-এটা `rumi-woocommerce.mcpb` ফাইল বানাবে — এটাই সিল করা বাক্স।
+এটা `rumi-woocommerce.mcpb` নামের একটা ফাইল বানাবে — এটাই সিল করা বাক্স।
 
-| অংশ | কাজ |
-| --- | --- |
-| `server/main.py` | রুমির কোড — বাক্সের ভেতরের রানিং স্ক্রিপ্ট |
-| `server/lib` | `pip --target` দিয়ে ভরা লাইব্রেরি, `PYTHONPATH` দিয়ে পাওয়া যাবে |
-| `mcp_config` | Claude Desktop বাক্স খুললে কোন কমান্ড চালাবে |
-| `user_config` | ইনস্টল ফর্মের ৩টা ঘর; key দুটো `sensitive` তাই লুকানো থাকবে |
-| `mcpb pack` | সব মিলিয়ে একটাই `.mcpb` ফাইল |
+### প্যাকের পরে — ফোল্ডার স্ট্রাকচার
 
-> **Windows-এ `python3` নয়:** manifest-এর `"command": "python3"` Mac/Linux-এর জন্য। Windows-এ ডিফল্ট `pythonw`/`python` না মিললে `"command": "python"` করে নাও, তারপর `mcpb pack` আবার চালাও।
+```text
+~/Desktop/rumi_mcp_server/
+├── .env
+├── .gitignore
+├── requirements.txt
+├── server.py
+├── crew_with_rumi.py
+├── venv/
+├── server/
+│   ├── main.py
+│   └── lib/
+├── manifest.json
+└── rumi-woocommerce.mcpb   ← নতুন, এটাই কাস্টমারকে দেবে
+```
 
-> `mcpb pack` ওই ফোল্ডারে চালাও যেখানে `manifest.json` আছে — নইলে "manifest not found" এরর আসবে।
+> **Windows-এ `python3` নয়:** manifest-এর `"command": "python3"` Mac/Linux-এর জন্য। Windows-এ বাক্স খুললে সার্ভার না উঠলে `"command": "python"` করে আবার `mcpb pack` চালাও।
 
-### ধাপ ১১ — বাক্সটা নিজে টেস্ট করা, তারপর কাস্টমারকে দেওয়া
+> `mcpb pack` ওই ফোল্ডারেই চালাও যেখানে `manifest.json` আছে — নইলে "manifest not found" এরর আসবে।
 
-1. আগের ম্যানুয়াল config এন্ট্রি মুছে ফেলো
-2. `.mcpb` ফাইলটা Claude Desktop-এ ড্র্যাগ-ড্রপ করো
-3. ফর্মে URL ও key বসিয়ে **Install**
-4. চ্যাটে টেস্ট প্রশ্ন করে দেখো
+### ধাপ ৫ — নিজে টেস্ট করে তারপর দেওয়া
 
-ঠিকঠাক কাজ করলে — এই একটা `.mcpb` ফাইল কাস্টমারকে পাঠাও। তার কাজ শুধু: ফাইল ডাবল-ক্লিক → ফর্ম পূরণ → Install। কোনো টার্মিনাল না।
+1. পর্ব ৭-এ করা **ম্যানুয়াল config এন্ট্রি মুছে ফেলো** (নইলে একই রুমি দুইবার চলবে)
+2. `.mcpb` ফাইলটা Claude Desktop-এর উইন্ডোতে ড্র্যাগ-ড্রপ করো (অথবা ফাইলে ডাবল-ক্লিক)
+3. ফর্মে URL ও key বসিয়ে **Install** চাপো
+4. আগের মতো প্রশ্ন করে টেস্ট করো — "কোন প্রোডাক্টের স্টক কম?"
+
+ঠিক থাকলে — এই একটা `.mcpb` ফাইল যে কাউকে দাও। তার কাজ শুধু: **ফাইল ডাবল-ক্লিক → ফর্ম পূরণ → Install।** কোনো টার্মিনাল, কোনো কোড, কোনো pip নেই।
 
 ---
 
-## পার্ট ২ — একই রুমিকে CrewAI দিয়ে ব্যবহার করা
+## তুমি এখন কী বানালে?
 
-### প্রশ্ন: CrewAI-র জন্য আলাদা সার্ভার বানাতে হবে?
-
-**না, আলাদা করে নতুন MCP সার্ভার বানানোর দরকার নেই।** রুমি (`server.py`) যেভাবে বানানো, সেটা একটা স্ট্যান্ডার্ড ভাষায় (MCP protocol) কথা বলে — Claude Desktop ডাকুক বা CrewAI-এর কোনো এজেন্ট, রুমি একই থাকে। শুধু CrewAI-কে শিখিয়ে দিতে হবে কীভাবে রুমির সাথে কথা বলতে হয়।
-
-### গল্পটা এভাবে ভাবো
-
-Claude Desktop ছিল রুমির একজন "মালিক"। এখন আমরা আরেকজন নতুন মালিক আনছি — একজন CrewAI **এজেন্ট**, নাম দিলাম **তানভীর**, যার কাজ হলো প্রতিদিন সকালে দোকানের স্টক চেক করে একটা রিমাইন্ডার লিখে দেওয়া। তানভীরও রুমিকে ভাড়া করবে, ঠিক Claude-এর মতোই।
-
-### ধাপ ১ — CrewAI-র দরকারি লাইব্রেরি
-
-একই `rumi_mcp_server` ফোল্ডারের venv-এই (বা নতুন একটা CrewAI প্রজেক্ট ফোল্ডারে, যেখান থেকে `server.py`-এর পাথ জানা থাকবে):
-
-```bash
-pip install crewai "crewai-tools[mcp]"
-```
-
-> আলাদা ফোল্ডারে করলে `crew_with_rumi.py`-তে `server.py`-এর **পূর্ণ পাথ** দিতে হবে — আপেক্ষিক পাথ দিলে `MCPServerAdapter` ভুল ফোল্ডার থেকে খুঁজবে।
-
-### ধাপ ২ — তানভীরকে বানাও, রুমিকে তার টুলবক্সে যোগ করো
-
-`crew_with_rumi.py` নামে নতুন ফাইল বানাও:
-
-```python
-import os
-from mcp import StdioServerParameters
-from crewai_tools import MCPServerAdapter
-from crewai import Agent, Task, Crew, Process
-
-# রুমিকে কোথায় পাওয়া যাবে, কীভাবে চালু করতে হবে — সেটা বলে দিচ্ছি
-rumi_params = StdioServerParameters(
-    command="/পূর্ণ/পাথ/rumi_mcp_server/venv/bin/python",
-    args=["/পূর্ণ/পাথ/rumi_mcp_server/server.py"],
-    env={
-        **os.environ,
-        "WOO_URL": "https://bondhurdokan.com",
-        "WOO_CONSUMER_KEY": "ck_xxxx",
-        "WOO_CONSUMER_SECRET": "cs_xxxx",
-    },
-)
-
-# রুমির সাথে কানেকশন খুলে তার সব দক্ষতা (tools) নিয়ে নিচ্ছি
-with MCPServerAdapter(rumi_params) as rumi_tools:
-    print("রুমির কাছে এই দক্ষতাগুলো আছে:", [t.name for t in rumi_tools])
-
-    tanvir = Agent(
-        role="দোকান পর্যবেক্ষক",
-        goal="প্রতিদিন স্টক চেক করে রিস্টক রিমাইন্ডার লেখা",
-        backstory="তুমি তানভীর, রুমির কাছ থেকে তথ্য নিয়ে কাজ করো, নিজে থেকে কিছু বানাও না।",
-        tools=rumi_tools,     # এখানেই রুমিকে তানভীরের হাতে তুলে দেওয়া হলো
-        verbose=True,
-    )
-
-    check_stock_task = Task(
-        description="দোকানের কোন প্রোডাক্টের স্টক কম আছে তা বের করে একটা ছোট রিস্টক রিমাইন্ডার লেখো।",
-        expected_output="কয়েকটা বুলেট পয়েন্টে প্রোডাক্টের নাম ও কত পিস বাকি, শেষে একটা সংক্ষিপ্ত পরামর্শ।",
-        agent=tanvir,
-    )
-
-    crew = Crew(
-        agents=[tanvir],
-        tasks=[check_stock_task],
-        process=Process.sequential,
-        verbose=True,
-    )
-
-    result = crew.kickoff()
-    print(result)
-```
-
-| অংশ | কাজ |
-| --- | --- |
-| `StdioServerParameters` | রুমির python আর `server.py`-এর পাথ — Claude Desktop-এর config-এর মতোই |
-| `MCPServerAdapter` | রুমিকে চালু করে তার ৩টা টুল `rumi_tools`-এ নিয়ে আসে |
-| `env={...}` | রুমির প্রসেসে WooCommerce key পাঠায় |
-| `tools=rumi_tools` | তানভীরের হাতে রুমির সব দক্ষতা |
-| `with` ব্লক | কাজ শেষে রুমির প্রসেস নিজে থেকেই বন্ধ হয় |
-
-> **Windows-এ পাথ:** `command` হবে `...\rumi_mcp_server\venv\Scripts\python.exe`, আর `args`-এ `server.py`-এর Windows পাথ।
-
-> **`**os.environ` কেন?** এতে venv-এর `PATH` আর অন্যান্য জিনিস রুমির প্রসেসে যায়। এটা তোমার নিজের সার্ভার বলে ঝুঁকি নেই; কিন্তু কোনো **বাইরের** MCP সার্ভারে এভাবে পুরো environment দিও না — শুধু দরকারি variable দাও।
-
-### ধাপ ৩ — চালিয়ে দেখা
-
-```bash
-python crew_with_rumi.py
-```
-
-ভেতরে ভেতরে যা হবে:
-
-1. `MCPServerAdapter` রুমিকে চালু করবে (ঠিক Claude Desktop যেভাবে করতো)
-2. তানভীর টাস্ক পেয়ে বুঝবে তার `get_low_stock_products` দক্ষতা লাগবে
-3. রুমি দোকানে নক করে ডাটা আনবে, তানভীর সেটা পড়ে রিমাইন্ডার লিখবে
+- **রুমি** (`server.py`) — ৩টা টুলের একটা MCP সার্ভার, যা Claude, CrewAI আর যেকোনো MCP ক্লায়েন্ট বোঝে
+- **তানভীর** (`crew_with_rumi.py`) — একই রুমিকে ব্যবহার করা CrewAI এজেন্ট
+- **`rumi-woocommerce.mcpb`** — কাস্টমার এক-ক্লিকে ইনস্টল করার সিল করা বাক্স
 
 ## মূল শিক্ষা
 
 | প্রশ্ন | উত্তর |
 | --- | --- |
 | CrewAI-র জন্য নতুন সার্ভার? | **না** — একই `server.py`, কোনো কোড পরিবর্তন নেই |
-| Claude Desktop কী চায়? | `.mcpb` বাক্স (সাধারণ ইউজারের জন্য, ক্লিক করে ইনস্টল) |
-| CrewAI কী চায়? | শুধু `MCPServerAdapter` (ডেভেলপারের কোড থেকে সরাসরি কল) |
-| দুটো কি আলাদা রুমি? | না — দুটোই একই রুমিকে ভাড়া করছে, শুধু আলাদা দুইজন "মালিক" |
-
-**একই `server.py`** Claude Desktop-এও কাজ করে, CrewAI-তেও — কারণ MCP একটা **স্ট্যান্ডার্ড ভাষা**, কোনো নির্দিষ্ট প্রোডাক্টের নিজস্ব জিনিস না।
+| Claude Desktop কী চায়? | কনফিগে `command` + `args` + `env`, অথবা কাস্টমারের জন্য `.mcpb` |
+| CrewAI কী চায়? | `MCPServerAdapter` + `StdioServerParameters` |
+| আর Cursor/Windsurf? | একই প্যাটার্ন — `command` + `args` + `env` |
+| দুটো কি আলাদা রুমি? | না — একই রুমি, আলাদা দুই "মালিক" |
 
 ## সমস্যা হলে
 
 | সমস্যা | সমাধান |
 | --- | --- |
-| `401 Unauthorized` | WooCommerce key/secret ভুল; নতুন key বানিয়ে `.env` আপডেট করো |
+| `401 Unauthorized` | key/secret ভুল; নতুন key বানিয়ে `.env` আপডেট করো |
+| `Connection Error` / `Timeout` | `WOO_URL` ভুল বা দোকান ডাউন |
 | `mcp: command not found` | venv activate করো; `pip install "mcp[cli]"` |
+| Inspector খুলছে না | `(venv)` আছে কিনা, Node.js ইনস্টল কিনা |
 | `ModuleNotFoundError: crewai_tools` | `pip install crewai "crewai-tools[mcp]"` |
-| `MCPServerAdapter` খুলছে না | `server.py`-এর পূর্ণ পাথ ঠিক আছে কিনা; venv-এর python দিয়ে চালাও |
-| Claude Desktop-এ সার্ভার নেই | JSON valid কিনা; পাথ সঠিক কিনা; অ্যাপ রিস্টার্ট করেছ কিনা |
+| Claude Desktop-এ সার্ভার নেই | JSON valid কিনা, পাথ ঠিক কিনা, অ্যাপ পুরোপুরি রিস্টার্ট করেছ কিনা |
 | `manifest not found` | `mcpb pack` ওই ফোল্ডারে চালাও যেখানে `manifest.json` |
-| `.mcpb` ইনস্টল ফর্মে error | `manifest.json`-এর `entry_point` ঠিক আছে কিনা; `server/lib` ভরা কিনা |
-| তানভীর নিজে থেকে তথ্য বানাচ্ছে | backstory-তে "রুমির কাছ থেকে তথ্য নাও, নিজে বানাও না" আরও জোরালো করো |
+| `.mcpb` ইনস্টল ফর্মে error | `entry_point` ঠিক কিনা, `server/lib` ভরা কিনা |
+| `server/lib` খালি | `pip install -r requirements.txt --target ./server/lib` আবার চালাও |
+| তানভীর নিজে থেকে তথ্য বানাচ্ছে | backstory-তে "রুমির কাছ থেকে তথ্য নাও, নিজে বানাও না" জোরালো করো |
+| ডুপ্লিকেট রুমি চলছে | পর্ব ৭-এর ম্যানুয়াল config এন্ট্রি মুছে ফেলো |
 
 ## চেকলিস্ট
 
-- [ ] `server.py` বানানো, `mcp dev`-এ আসল ডাটা
-- [ ] Claude Desktop-এ "স্টক কম?" প্রশ্নের উত্তর
-- [ ] `mcpb pack` → `rumi-woocommerce.mcpb`
-- [ ] `.mcpb` ইনস্টল করে নিজে টেস্ট
+- [ ] Desktop-এ `rumi_mcp_server` ফোল্ডার + venv
+- [ ] `.env`-এ `WOO_URL`, key, secret
+- [ ] `server.py` তৈরি, ৩টা টুল
+- [ ] `mcp dev`-এ Inspector দিয়ে আসল ডাটা
+- [ ] Claude Desktop-এ স্টকের প্রশ্নের উত্তর
 - [ ] `crew_with_rumi.py` চালিয়ে তানভীরের রিমাইন্ডার
+- [ ] `mcpb pack` → `.mcpb` ইনস্টল করে টেস্ট
+- [ ] বাক্সের স্ট্রাকচার: `server/`, `manifest.json`, `.mcpb`
 
 ➡️ পরের টপিক: [MCP Integration রেফারেন্স](/docs/mcp-integration/overview) — `mcps=[...]` DSL, HTTP/SSE ট্রান্সপোর্ট, টুল ফিল্টারিং আর নিরাপত্তার নিয়ম।
