@@ -153,6 +153,18 @@ icon: Briefcase
 
 সব ১৪ ধাপ: **[Blastify Order-Notify Crew — Project 9](/docs/project-based/project-9)**।
 
+## ডিপ্লয়মেন্ট প্রকল্প — CrewAI Agent API
+
+**Project 1–9-এ এজেন্ট বানানো শেখা হয়েছে; এবার সেই এজেন্টকে সত্যিকারের API হিসেবে ইন্টারনেটে তোলার পালা** — ১৪ ধাপে একই রিসার্চ টিম Django REST API → Celery/Redis ব্যাকগ্রাউন্ড জব → PostgreSQL → VPS-এ Gunicorn, Nginx, systemd, HTTPS। `POST /api/start-agent/` দিলে সঙ্গে সঙ্গে `job_id` ফেরে; ক্লায়েন্ট পরে `GET /api/job-status/<id>/` দিয়ে রিপোর্ট নেয়।
+
+| ভাগ | ধাপ | কী থাকছে |
+| --- | --- | --- |
+| CrewAI টিম | ১–৫ | Single agent → Researcher + Writer → Webpage Reader টুল → পুনঃব্যবহারযোগ্য `run_research_crew()` |
+| API ও ব্যাকগ্রাউন্ড | ৬–১০ | Django + DRF, `AgentJob` মডেল, Celery/Redis, API key ও rate limit |
+| VPS ডিপ্লয় | ১১–১৪ | deploy ইউজার, UFW, PostgreSQL, Gunicorn, systemd, Nginx, Certbot HTTPS |
+
+সব ১৪ ধাপ: **[Deploy Project — CrewAI Agent API](/docs/project-based/agent-api)**।
+
 ## আসন্ন প্রকল্প — Project 10 থেকে 19
 
 Project 3/4/5/6/7/8/9-এর মতো একই কাঠামোর আরও এজেন্ট আইডিয়া, সেকশন প্রস্তুত — টিউটোরিয়াল এলে এখানেই যোগ হবে।
