@@ -1,6 +1,6 @@
 ---
 title: "Deploy Project — CrewAI Agent API"
-description: "১৪ ধাপে CrewAI রিসার্চ টিমকে Django REST API, Celery ও Redis দিয়ে ব্যাকগ্রাউন্ড জবে চালিয়ে VPS-এ লাইভ করো।"
+description: "১৪ ধাপে CrewAI রিসার্চ টিমকে Django REST API, Celery ও Redis দিয়ে ব্যাকগ্রাউন্ড জবে চালিয়ে VPS-এ লাইভ করো — শেষে বোনাস Observability ও Tracing।"
 icon: Rocket
 ---
 
@@ -31,6 +31,7 @@ Client --POST /api/start-agent/--> Django --> Redis (queue) --> Celery Worker --
 | পর্ব ১ | Step 1–5 | CrewAI দিয়ে মাল্টি-এজেন্ট টিম (Researcher + Writer + Custom Tool) |
 | পর্ব ২ | Step 6–10 | Django REST API + Celery + Redis দিয়ে এজেন্টকে কল করার সিস্টেম |
 | পর্ব ৩ | Step 11–14 | VPS-এ Gunicorn, Nginx, systemd ও HTTPS দিয়ে লাইভ ডিপ্লয় |
+| বোনাস | Step 14-এর পরে | Observability ও Tracing — ভেতরের ট্রেস, টোকেন-হিসাব, বাইরের ড্যাশবোর্ড |
 
 ## ফাইনাল প্রজেক্ট স্ট্রাকচার
 
@@ -77,6 +78,9 @@ crew-django-project/
 | ১২ | PostgreSQL ও কোড আপলোড | [ধাপ ১২](/docs/project-based/agent-api/step-12) |
 | ১৩ | systemd ও Nginx | [ধাপ ১৩](/docs/project-based/agent-api/step-13) |
 | ১৪ | HTTPS ও ক্লায়েন্ট ইন্টিগ্রেশন | [ধাপ ১৪](/docs/project-based/agent-api/step-14) |
+| বোনাস | জবের ভেতরে কী ঘটছে দেখা | [Observability ও Tracing](/docs/project-based/agent-api/observability) |
+
+> বোনাস পাতাটা ধাপ ১৪-এর পরের — VPS ডিপ্লয় না করেও লোকালে স্তর ১–৩ চালানো যায় (শুধু `journalctl` অংশটুকু VPS-এর)।
 
 ## শুরু করার আগে
 

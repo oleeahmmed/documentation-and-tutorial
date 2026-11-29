@@ -163,7 +163,7 @@ icon: Briefcase
 | API ও ব্যাকগ্রাউন্ড | ৬–১০ | Django + DRF, `AgentJob` মডেল, Celery/Redis, API key ও rate limit |
 | VPS ডিপ্লয় | ১১–১৪ | deploy ইউজার, UFW, PostgreSQL, Gunicorn, systemd, Nginx, Certbot HTTPS |
 
-সব ১৪ ধাপ: **[Deploy Project — CrewAI Agent API](/docs/project-based/agent-api)**।
+সব ১৪ ধাপ: **[Deploy Project — CrewAI Agent API](/docs/project-based/agent-api)**। শেষে বোনাস: [Observability ও Tracing](/docs/project-based/agent-api/observability) — নিজের Tracer, টোকেন-হিসাব আর বাইরের ড্যাশবোর্ড।
 
 ## আসন্ন প্রকল্প — Project 10 থেকে 19
 

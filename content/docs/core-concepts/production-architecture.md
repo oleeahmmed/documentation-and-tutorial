@@ -31,6 +31,8 @@ icon: Server
 
 **মনে রাখো:** Production Architecture কোনো একক ফিচার না — এটা উপরের সবকিছু মিলিয়ে একটা বাস্তব, টেকসই সিস্টেম বানানোর ভালো-অভ্যাস।
 
+> ভেতরে কোন এজেন্ট কোন ধাপে কত সময় আর টোকেন নিল — সেই খাতা রাখতে চাইলে (Observability ও Tracing) হাতে-কলমে উদাহরণ দেখো: [বোনাস — Observability ও Tracing](/docs/project-based/agent-api/observability)।
+
 ### কোড (সবকিছু একসাথে — production-ready সংস্করণ)
 
 ```python
