@@ -9,12 +9,12 @@ const config = {
     return [
       {
         source: '/docs/docker/dokploy-basic',
-        destination: '/docker/basic',
+        destination: '/docker',
         permanent: true,
       },
       {
         source: '/docs/docker/dokploy',
-        destination: '/docker/practical',
+        destination: '/docker/three-server',
         permanent: true,
       },
       {
@@ -24,7 +24,27 @@ const config = {
       },
       {
         source: '/docs/docker/:path*',
-        destination: '/docker/:path*',
+        destination: '/docker',
+        permanent: true,
+      },
+      {
+        source: '/docker/basic',
+        destination: '/docker',
+        permanent: true,
+      },
+      {
+        source: '/docker/basic/:path*',
+        destination: '/docker',
+        permanent: true,
+      },
+      {
+        source: '/docker/practical',
+        destination: '/docker/three-server',
+        permanent: true,
+      },
+      {
+        source: '/docker/practical/:path*',
+        destination: '/docker/three-server',
         permanent: true,
       },
       {
