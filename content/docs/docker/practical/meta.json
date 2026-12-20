@@ -1,0 +1,19 @@
+{
+  "title": "৩ সার্ভারে প্র্যাক্টিক্যাল",
+  "pages": [
+    "index",
+    "---প্রস্তুতি---",
+    "django-ready",
+    "servers",
+    "---Dokploy সেটআপ---",
+    "office-dokploy",
+    "github",
+    "remote-servers",
+    "---ডিপ্লয় ও চালানো---",
+    "deploy-projects",
+    "how-it-runs",
+    "backup",
+    "---সমস্যা---",
+    "troubleshooting"
+  ]
+}

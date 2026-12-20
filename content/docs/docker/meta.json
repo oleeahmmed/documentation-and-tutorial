@@ -2,7 +2,7 @@
   "title": "Docker",
   "pages": [
     "index",
-    "dokploy-basic",
-    "dokploy"
+    "basic",
+    "practical"
   ]
 }
