@@ -42,8 +42,6 @@
     "built-in-tools/quick-access",
     "mcp-integration",
     "---Project Based---",
-    "project-based",
-    "---Docker---",
-    "docker"
+    "project-based"
   ]
 }

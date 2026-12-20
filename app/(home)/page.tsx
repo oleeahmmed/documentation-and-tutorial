@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowRight, Blocks, Boxes, ChartColumn, Code, GitBranch, LandPlot, Sparkles, WandSparkles, Zap } from 'lucide-react';
+import { ArrowRight, Blocks, Boxes, ChartColumn, Code, Container, GitBranch, LandPlot, Sparkles, WandSparkles, Zap } from 'lucide-react';
 
 export default function HomePage() {
   return (
@@ -121,6 +121,22 @@ export default function HomePage() {
           </p>
           <span className="mt-5 inline-flex items-center gap-1 text-sm font-medium text-fd-primary">
             ইনস্টল শুরু করো
+            <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
+          </span>
+        </Link>
+
+        <Link
+          href="/docker"
+          className="group rounded-xl border bg-fd-card p-6 transition-colors hover:bg-fd-accent"
+        >
+          <Container className="size-6 text-fd-primary" />
+          <h2 className="mt-4 text-lg font-semibold">Docker ও Dokploy Tutorial</h2>
+          <p className="mt-2 text-sm text-fd-muted-foreground">
+            AI এডিটর দিয়ে Docker ফাইল, GitHub থেকে Dokploy-তে ডিপ্লয়, আর ৩
+            সার্ভারে প্র্যাক্টিক্যাল সেটআপ — ব্যাকআপ আর ট্রাবলশুটিংসহ।
+          </p>
+          <span className="mt-5 inline-flex items-center gap-1 text-sm font-medium text-fd-primary">
+            ডিপ্লয় শিখো
             <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
           </span>
         </Link>

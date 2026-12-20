@@ -1,5 +1,6 @@
 import {
   djangoLlms,
+  dockerLlms,
   docsLlms,
   fastapiLlms,
   landLlms,
@@ -33,7 +34,9 @@ export async function GET(_req: Request, { params }: RouteContext<'/llms.mdx/[..
                 ? langgraphLlms
                 : url.startsWith('/land')
                   ? landLlms
-                  : docsLlms;
+                  : url.startsWith('/docker')
+                    ? dockerLlms
+                    : docsLlms;
 
   return (await llms.serve(url)) ?? new Response(null, { status: 404 });
 }
@@ -50,6 +53,7 @@ export async function generateStaticParams() {
     ...(await powerBiLlms.files()),
     ...(await langgraphLlms.files()),
     ...(await landLlms.files()),
+    ...(await dockerLlms.files()),
   ];
   for (const file of files) {
     // `/llms.txt` and `/llms-full.txt` have their own routes

@@ -8,6 +8,26 @@ const config = {
   async redirects() {
     return [
       {
+        source: '/docs/docker/dokploy-basic',
+        destination: '/docker/basic',
+        permanent: true,
+      },
+      {
+        source: '/docs/docker/dokploy',
+        destination: '/docker/practical',
+        permanent: true,
+      },
+      {
+        source: '/docs/docker',
+        destination: '/docker',
+        permanent: true,
+      },
+      {
+        source: '/docs/docker/:path*',
+        destination: '/docker/:path*',
+        permanent: true,
+      },
+      {
         source: '/docs/project-based/project-1',
         destination: '/docs/project-based/project-1/overview',
         permanent: true,
@@ -202,6 +222,18 @@ const config = {
       {
         source: '/langgraph/:path*.txt',
         destination: '/llms.mdx/langgraph/:path*.txt',
+      },
+      {
+        source: '/docker.md',
+        destination: '/llms.mdx/docker.md',
+      },
+      {
+        source: '/docker/:path*.md',
+        destination: '/llms.mdx/docker/:path*.md',
+      },
+      {
+        source: '/docker/:path*.txt',
+        destination: '/llms.mdx/docker/:path*.txt',
       },
       {
         source: '/land.md',
