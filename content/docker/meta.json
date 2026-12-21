@@ -2,6 +2,7 @@
   "title": "Docker ও Dokploy Tutorial",
   "pages": [
     "index",
-    "three-server"
+    "three-server",
+    "server-security"
   ]
 }
