@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowRight, Blocks, Boxes, ChartColumn, Code, Container, GitBranch, LandPlot, Sparkles, WandSparkles, Zap } from 'lucide-react';
+import { ArrowRight, Blocks, Bot, Boxes, ChartColumn, Code, Container, GitBranch, LandPlot, Sparkles, WandSparkles, Zap } from 'lucide-react';
 
 export default function HomePage() {
   return (
@@ -137,6 +137,22 @@ export default function HomePage() {
           </p>
           <span className="mt-5 inline-flex items-center gap-1 text-sm font-medium text-fd-primary">
             ডিপ্লয় শিখো
+            <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
+          </span>
+        </Link>
+
+        <Link
+          href="/claude"
+          className="group rounded-xl border bg-fd-card p-6 transition-colors hover:bg-fd-accent"
+        >
+          <Bot className="size-6 text-fd-primary" />
+          <h2 className="mt-4 text-lg font-semibold">Claude Code Tutorial</h2>
+          <p className="mt-2 text-sm text-fd-muted-foreground">
+            আসল প্রজেক্টে Claude Code দিয়ে সমস্যা খোঁজা, সমাধান, review আর নতুন
+            feature বানানো — সব প্রম্পটসহ।
+          </p>
+          <span className="mt-5 inline-flex items-center gap-1 text-sm font-medium text-fd-primary">
+            হাতে-কলমে শিখো
             <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
           </span>
         </Link>

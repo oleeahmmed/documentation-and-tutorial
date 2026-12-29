@@ -134,6 +134,19 @@ const dockerDocs = defineDocs({
   },
 });
 
+const claudeDocs = defineDocs({
+  dir: 'content/claude',
+  docs: {
+    schema: pageSchema,
+    postprocess: {
+      includeProcessedMarkdown: true,
+    },
+  },
+  meta: {
+    schema: metaSchema,
+  },
+});
+
 // See https://fumadocs.dev/docs/headless/source-api for more info
 export const source = loader({
   baseUrl: docsRoute,
@@ -195,6 +208,12 @@ export const dockerSource = loader({
   plugins: [lucideIconsPlugin()],
 });
 
+export const claudeSource = loader({
+  baseUrl: '/claude',
+  source: claudeDocs.toFumadocsSource(),
+  plugins: [lucideIconsPlugin()],
+});
+
 export const docsLlms = llms(source, {
   renderPage: async (page) => `# ${page.data.title} (${page.url})
 
@@ -244,6 +263,12 @@ ${await page.data.getText('processed')}`,
 });
 
 export const landLlms = llms(landSource, {
+  renderPage: async (page) => `# ${page.data.title} (${page.url})
+
+${await page.data.getText('processed')}`,
+});
+
+export const claudeLlms = llms(claudeSource, {
   renderPage: async (page) => `# ${page.data.title} (${page.url})
 
 ${await page.data.getText('processed')}`,

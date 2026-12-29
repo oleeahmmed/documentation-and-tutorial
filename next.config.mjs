@@ -256,6 +256,18 @@ const config = {
         destination: '/llms.mdx/docker/:path*.txt',
       },
       {
+        source: '/claude.md',
+        destination: '/llms.mdx/claude.md',
+      },
+      {
+        source: '/claude/:path*.md',
+        destination: '/llms.mdx/claude/:path*.md',
+      },
+      {
+        source: '/claude/:path*.txt',
+        destination: '/llms.mdx/claude/:path*.txt',
+      },
+      {
         source: '/land.md',
         destination: '/llms.mdx/land.md',
       },

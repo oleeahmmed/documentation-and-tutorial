@@ -1,4 +1,5 @@
 import {
+  claudeLlms,
   djangoLlms,
   dockerLlms,
   docsLlms,
@@ -36,7 +37,9 @@ export async function GET(_req: Request, { params }: RouteContext<'/llms.mdx/[..
                   ? landLlms
                   : url.startsWith('/docker')
                     ? dockerLlms
-                    : docsLlms;
+                    : url.startsWith('/claude')
+                      ? claudeLlms
+                      : docsLlms;
 
   return (await llms.serve(url)) ?? new Response(null, { status: 404 });
 }
@@ -54,6 +57,7 @@ export async function generateStaticParams() {
     ...(await langgraphLlms.files()),
     ...(await landLlms.files()),
     ...(await dockerLlms.files()),
+    ...(await claudeLlms.files()),
   ];
   for (const file of files) {
     // `/llms.txt` and `/llms-full.txt` have their own routes
