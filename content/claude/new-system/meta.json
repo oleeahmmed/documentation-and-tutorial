@@ -1,0 +1,6 @@
+{
+  "title": "নতুন system বানানো, ০ থেকে",
+  "icon": "Rocket",
+  "defaultOpen": true,
+  "pages": ["index", "start", "cycle", "finish"]
+}

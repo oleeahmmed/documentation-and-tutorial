@@ -1,4 +1,12 @@
 {
   "title": "Claude Code Tutorial",
-  "pages": ["index", "problem-solving", "feature-series", "new-feature"]
+  "pages": [
+    "index",
+    "---চলমান প্রজেক্টে সমস্যা সমাধান---",
+    "setup",
+    "solve",
+    "more",
+    "---নতুন প্রজেক্ট---",
+    "new-system"
+  ]
 }
