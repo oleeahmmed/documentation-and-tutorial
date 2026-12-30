@@ -22,8 +22,9 @@ icon: Map
 
 ## শুরুর আগে, একবারই
 
-1. [দরকারি skill বসানো](/claude/problem-solving/install-skills)
-2. [PROJECT-NOTES.md সাজানো](/claude/problem-solving/notes-file)
+1. [শুরুর সিরিজ: নতুন প্রজেক্ট হাতে নেওয়া](/claude/problem-solving/series-start), clone থেকে প্রথমবার চালানো
+2. [দরকারি skill বসানো](/claude/problem-solving/install-skills)
+3. [PROJECT-NOTES.md সাজানো](/claude/problem-solving/notes-file)
 
 ## যেভাবে ব্যবহার করবেন
 
